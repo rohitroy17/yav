@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lifelink – রক্তদাতা ব্যবস্থাপনা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --red:#C0152A;--red-dark:#8B0D1C;--red-light:#FEF0F2;--red-mid:#E8213A;
+  --cream:#FDF6F0;--white:#FFFFFF;--gray:#6B7280;--dark:#1A1A1A;
+  --border:#E5E7EB;--success:#059669;--amber:#D97706;--blue:#2563EB;
+  --sidebar:220px;
+}
+body{font-family:'Hind Siliguri','DM Sans',sans-serif;background:#F1F5F9;color:var(--dark);min-height:100vh;display:flex;flex-direction:column;}
+
+/* ===== TOPNAV ===== */
+.topnav{background:var(--red-dark);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(139,13,28,.3);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-dot{width:10px;height:10px;background:#ff8080;border-radius:50%;animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:.6;}}
+.logo-text{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.5px;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:2px;text-transform:uppercase;margin-top:-2px;}
+.nav-links{display:flex;align-items:center;gap:4px;}
+.nav-link{padding:7px 14px;border-radius:7px;color:rgba(255,255,255,.8);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;background:none;border:none;font-family:inherit;}
+.nav-link:hover{background:rgba(255,255,255,.12);color:#fff;}
+.nav-link.active{background:#fff;color:var(--red-dark);font-weight:700;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-badge{background:rgba(255,255,255,.15);color:#fff;padding:4px 12px;border-radius:20px;font-size:11px;border:1px solid rgba(255,255,255,.2);}
+.admin-btn{background:#fff;color:var(--red-dark);border:none;padding:7px 16px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* ===== HERO ===== */
+.hero{background:linear-gradient(135deg,var(--red-dark) 0%,#5C0A14 100%);padding:60px 40px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.hero-content{position:relative;z-index:1;max-width:700px;margin:0 auto;}
+.hero h1{font-family:'Playfair Display',serif;font-size:46px;color:#fff;font-weight:900;line-height:1.15;margin-bottom:14px;}
+.hero h1 span{color:#ff8080;}
+.hero p{font-size:16px;color:rgba(255,255,255,.75);line-height:1.7;margin-bottom:28px;}
+.hero-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+.hero-btn{padding:13px 28px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .2s;}
+.hero-btn-primary{background:#fff;color:var(--red-dark);}
+.hero-btn-primary:hover{background:#FDF0F2;}
+.hero-btn-secondary{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4);}
+.hero-btn-secondary:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.7);}
+.hero-stats{display:flex;justify-content:center;gap:40px;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.15);}
+.hero-stat-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#fff;}
+.hero-stat-label{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px;}
+
+/* ===== PAGE LAYOUT ===== */
+.page-wrap{display:none;}
+.page-wrap.active{display:block;}
+.container{max-width:1200px;margin:0 auto;padding:32px 24px;}
+.section-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--dark);margin-bottom:6px;}
+.section-sub{font-size:14px;color:var(--gray);margin-bottom:24px;}
+
+/* ===== GUIDE BOX ===== */
+.guide-box{background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px 28px;margin-bottom:28px;}
+.guide-box h3{font-size:15px;font-weight:700;color:var(--red-dark);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.step{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--red-light);border-radius:10px;}
+.step-num{width:28px;height:28px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;}
+.step-text{font-size:13px;color:var(--dark);line-height:1.5;}
+.step-title{font-weight:700;color:var(--red-dark);margin-bottom:2px;font-size:13px;}
+
+/* ===== FORMS ===== */
+.form-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:28px;margin-bottom:20px;}
+.form-card h3{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:12px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;}
+.form-input,.form-select,.form-textarea{padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Hind Siliguri','DM Sans',sans-serif;color:var(--dark);background:#FAFAFA;transition:border-color .2s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--red);background:#fff;}
+.form-textarea{resize:vertical;min-height:80px;}
+.blood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.blood-opt{padding:11px 6px;border:2px solid var(--border);border-radius:9px;text-align:center;font-size:14px;font-weight:700;cursor:pointer;color:var(--dark);transition:all .2s;}
+.blood-opt.selected,.blood-opt:hover{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.btn{padding:12px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .2s;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:var(--red-dark);transform:translateY(-1px);}
+.btn-outline{background:#fff;color:var(--dark);border:1.5px solid var(--border);}
+.btn-outline:hover{background:#F9FAFB;}
+.btn-full{width:100%;padding:14px;}
+.btn-green{background:var(--success);color:#fff;}
+.btn-green:hover{background:#047857;}
+
+/* ===== SEARCH RESULTS ===== */
+.search-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:flex-end;}
+.search-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px;}
+.search-label{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;}
+.donor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.donor-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:18px;transition:box-shadow .2s;}
+.donor-card:hover{box-shadow:0 4px 20px rgba(192,21,42,.1);}
+.donor-card-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.donor-avatar{width:48px;height:48px;border-radius:12px;background:var(--red-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--red);flex-shrink:0;}
+.donor-name{font-size:15px;font-weight:700;color:var(--dark);}
+.donor-meta{font-size:12px;color:var(--gray);margin-top:2px;}
+.donor-card-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.info-item{font-size:12px;color:var(--gray);}
+.info-val{font-size:13px;font-weight:600;color:var(--dark);}
+.status-pill{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
+.pill-green{background:#ECFDF5;color:#059669;}
+.pill-red{background:#FEE2E2;color:#DC2626;}
+.pill-amber{background:#FEF3C7;color:#D97706;}
+.call-btn{width:100%;margin-top:14px;padding:9px;border-radius:8px;background:var(--red-light);color:var(--red);border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+.call-btn:hover{background:var(--red);color:#fff;}
+.no-result{text-align:center;padding:48px;color:var(--gray);font-size:14px;}
+.no-result-icon{font-size:48px;margin-bottom:12px;}
+
+/* ===== ADMIN ===== */
+.admin-layout{display:flex;min-height:calc(100vh - 58px);}
+.admin-sidebar{width:var(--sidebar);background:var(--red-dark);flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;padding:16px 0;}
+.admin-sidebar::-webkit-scrollbar{width:4px;}
+.admin-sidebar::-webkit-scrollbar-track{background:transparent;}
+.admin-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px;}
+.sidebar-section{padding:10px 16px 4px;font-size:10px;color:rgba(255,255,255,.35);letter-spacing:1.5px;text-transform:uppercase;}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:2px 8px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;transition:all .2s;}
+.sidebar-item:hover{background:rgba(255,255,255,.1);color:#fff;}
+.sidebar-item.active{background:#fff;color:var(--red-dark);font-weight:700;}
+.sidebar-item svg{width:15px;height:15px;flex-shrink:0;}
+.admin-main{flex:1;overflow-y:auto;}
+.admin-topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:58px;z-index:100;}
+.admin-topbar-title{font-size:15px;font-weight:700;color:var(--dark);}
+.admin-content{padding:24px;}
+.admin-page{display:none;}
+.admin-page.active{display:block;}
+
+/* ===== STATS ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px;}
+.stat-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:18px 20px;position:relative;overflow:hidden;}
+.stat-label{font-size:11px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.stat-val{font-size:30px;font-weight:800;color:var(--dark);margin:6px 0 2px;font-family:'Playfair Display',serif;}
+.stat-change{font-size:12px;color:var(--success);}
+.stat-icon{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+
+/* ===== TABLE ===== */
+.table-card{background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
+.table-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-title{font-size:14px;font-weight:700;color:var(--dark);}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 14px;font-size:11px;font-weight:600;color:var(--gray);text-align:left;background:#F9FAFB;text-transform:uppercase;letter-spacing:.4px;}
+tbody td{padding:12px 14px;font-size:13px;color:var(--dark);border-top:1px solid var(--border);}
+tbody tr:hover{background:#FAFAFA;}
+.blood-badge{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;font-size:12px;font-weight:800;background:var(--red-light);color:var(--red);}
+.district-tag{background:#EFF6FF;color:var(--blue);padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;}
+
+/* ===== CHARTS ===== */
+.charts-row{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px;}
+.chart-card{background:#fff;border-radius:12px;border:1px solid var(--border);}
+.chart-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--dark);}
+.chart-body{padding:16px 18px;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.bar-label{font-size:11px;font-weight:800;color:var(--gray);width:30px;text-align:right;}
+.bar-track{flex:1;height:9px;background:#F3F4F6;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;transition:width .6s ease;}
+.bar-val{font-size:11px;font-weight:700;color:var(--dark);width:32px;}
+.urg-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.urg-item:last-child{border:none;}
+.urg-blood{width:38px;height:38px;background:var(--red-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--red);flex-shrink:0;}
+.urg-info{flex:1;}
+.urg-name{font-size:13px;font-weight:600;color:var(--dark);}
+.urg-loc{font-size:11px;color:var(--gray);}
+
+/* ===== GUIDE PAGE ===== */
+.guide-page{max-width:800px;margin:0 auto;padding:32px 24px;}
+.guide-section{background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;margin-bottom:20px;}
+.guide-section h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--red-dark);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--red-light);}
+.guide-step{display:flex;gap:16px;margin-bottom:18px;align-items:flex-start;}
+.guide-step:last-child{margin-bottom:0;}
+.gstep-num{width:36px;height:36px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0;}
+.gstep-body h4{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+.gstep-body p{font-size:13px;color:var(--gray);line-height:1.65;}
+.gstep-body .tip{background:var(--red-light);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 6px 6px 0;font-size:12px;color:var(--red-dark);margin-top:8px;font-weight:600;}
+.guide-tip-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:14px 18px;margin-bottom:20px;}
+.guide-tip-box p{font-size:13px;color:#92400E;line-height:1.6;}
+.guide-tag{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;margin-right:6px;letter-spacing:.5px;}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--success);color:#fff;padding:14px 22px;border-radius:12px;font-size:13px;font-weight:700;display:none;z-index:999;box-shadow:0 4px 20px rgba(5,150,105,.4);animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(12px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* ===== FOOTER ===== */
+footer{background:var(--red-dark);color:rgba(255,255,255,.6);text-align:center;padding:18px;font-size:12px;margin-top:auto;}
+footer span{color:#ff8080;font-weight:700;}
+
+/* ===== MOBILE ===== */
+@media(max-width:700px){
+  .hero h1{font-size:30px;}
+  .hero-stats{gap:20px;}
+  .charts-row{grid-template-columns:1fr;}
+  .admin-sidebar{display:none;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAVIGATION -->
+<nav class="topnav">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="logo-text">Lifelink</div>
+      <div class="logo-sub">রক্তদাতা নেটওয়ার্ক</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home',this)">🏠 হোম</button>
+    <button class="nav-link" onclick="showPage('register',this)">❤️ রক্তদাতা হন</button>
+    <button class="nav-link" onclick="showPage('search',this)">🔍 রক্ত খুঁজুন</button>
+    <button class="nav-link" onclick="showPage('guide',this)">📖 ব্যবহার গাইড</button>
+    <button class="nav-link" onclick="showPage('admin',this)">⚙️ অ্যাডমিন</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge">🇧🇩 বাংলাদেশ · ৬৪ জেলা</div>
+  </div>
+</nav>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div class="page-wrap active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <h1>একটি রক্তের ফোঁটা <span>বাঁচাতে পারে</span> একটি জীবন</h1>
+      <p>Lifelink বাংলাদেশের ৬৪টি জেলায় রক্তদাতা ও রোগীদের সংযুক্ত করে। রক্তদাতা হিসেবে নিবন্ধন করুন অথবা জরুরি মুহূর্তে কাছের রক্তদাতা খুঁজুন।</p>
+      <div class="hero-btns">
+        <button class="hero-btn hero-btn-primary" onclick="showPage('register',null)">❤️ রক্তদাতা হিসেবে নিবন্ধন করুন</button>
+        <button class="hero-btn hero-btn-secondary" onclick="showPage('search',null)">🔍 রক্ত খুঁজুন এখনই</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-stat-val">১,২৮৪</div><div class="hero-stat-label">নিবন্ধিত রক্তদাতা</div></div>
+        <div><div class="hero-stat-val">৬৪</div><div class="hero-stat-label">জেলায় সক্রিয়</div></div>
+        <div><div class="hero-stat-val">৮৯%</div><div class="hero-stat-label">সফল রক্ত প্রদান</div></div>
+        <div><div class="hero-stat-val">২,৪০০+</div><div class="hero-stat-label">জীবন বাঁচানো হয়েছে</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="guide-box">
+      <h3>⚡ Lifelink কীভাবে ব্যবহার করবেন — দ্রুত গাইড</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">১</div><div><div class="step-title">রক্তদাতা নিবন্ধন</div><div class="step-text">"রক্তদাতা হন" মেনুতে ক্লিক করে ফর্ম পূরণ করুন।</div></div></div>
+        <div class="step"><div class="step-num">২</div><div><div class="step-title">রক্ত খোঁজা</div><div class="step-text">"রক্ত খুঁজুন" মেনুতে জেলা ও রক্তের গ্রুপ দিয়ে সার্চ করুন।</div></div></div>
+        <div class="step"><div class="step-num">৩</div><div><div class="step-title">দাতার সাথে যোগাযোগ</div><div class="step-text">পাওয়া দাতার কার্ডে "কল করুন" বাটনে ক্লিক করুন।</div></div></div>
+        <div class="step"><div class="step-num">৪</div><div><div class="step-title">অ্যাডমিন ড্যাশবোর্ড</div><div class="step-text">সব ডেটা রিয়েল-টাইমে অ্যাডমিন প্যানেলে দেখা যাবে।</div></div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:32px;">
+      <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">🩸</div>
+        <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:8px;">সহজ নিবন্ধন</div>
+        <div style="font-size:13px;color:var(--gray);line-height:1.6;">মাত্র কয়েকটি তথ্য দিয়ে রক্তদাতা হিসেবে নিবন্ধন করুন। আপনার নাম, ফোন নম্বর, রক্তের গ্রুপ ও জেলা দিন।</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">🔍</div>
+        <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:8px;">দ্রুত রক্ত অনুসন্ধান</div>
+        <div style="font-size:13px;color:var(--gray);line-height:1.6;">জরুরি মুহূর্তে জেলা ও রক্তের গ্রুপ দিয়ে মিনিটের মধ্যে কাছের দাতা খুঁজে পান।</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">📊</div>
+        <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:8px;">অ্যাডমিন ড্যাশবোর্ড</div>
+        <div style="font-size:13px;color:var(--gray);line-height:1.6;">সকল দাতার তথ্য, রক্তের অনুরোধ ও পরিসংখ্যান রিয়েল-টাইমে একটি প্যানেলে দেখুন।</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">🇧🇩</div>
+        <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:8px;">৬৪ জেলায় সক্রিয়</div>
+        <div style="font-size:13px;color:var(--gray);line-height:1.6;">বাংলাদেশের সব ৬৪টি জেলায় রক্তদাতা নেটওয়ার্ক চালু আছে।</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REGISTER PAGE ==================== -->
+<div class="page-wrap" id="page-register">
+  <div class="container">
+    <div class="section-title">❤️ রক্তদাতা হিসেবে নিবন্ধন করুন</div>
+    <div class="section-sub">নিচের ফর্মটি সঠিকভাবে পূরণ করুন। আপনার তথ্য সংরক্ষিত থাকবে এবং অ্যাডমিন প্যানেলে দেখা যাবে।</div>
+
+    <div class="guide-box" style="margin-bottom:24px;">
+      <h3>📝 নিবন্ধনের ধাপসমূহ</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">১</div><div><div class="step-title">ব্যক্তিগত তথ্য</div><div class="step-text">আপনার নাম, বয়স, লিঙ্গ ও ফোন নম্বর দিন।</div></div></div>
+        <div class="step"><div class="step-num">২</div><div><div class="step-title">রক্তের গ্রুপ নির্বাচন</div><div class="step-text">৮টি বিকল্প থেকে আপনার রক্তের গ্রুপ বেছে নিন।</div></div></div>
+        <div class="step"><div class="step-num">৩</div><div><div class="step-title">জেলা ও ঠিকানা</div><div class="step-text">৬৪টি জেলার তালিকা থেকে আপনার জেলা বেছে নিন।</div></div></div>
+        <div class="step"><div class="step-num">৪</div><div><div class="step-title">জমা দিন</div><div class="step-text">"নিবন্ধন সম্পন্ন করুন" বাটনে ক্লিক করুন।</div></div></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>ব্যক্তিগত তথ্য</h3>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">পুরো নাম *</div><input class="form-input" type="text" id="r-name" placeholder="যেমন: মোঃ রফিকুল ইসলাম"></div>
+        <div class="form-group"><div class="form-label">ফোন নম্বর *</div><input class="form-input" type="text" id="r-phone" placeholder="০১৭XXXXXXXX"></div>
+        <div class="form-group"><div class="form-label">বয়স *</div><input class="form-input" type="number" id="r-age" placeholder="১৮ – ৬০" min="18" max="60"></div>
+        <div class="form-group"><div class="form-label">লিঙ্গ *</div>
+          <select class="form-select" id="r-gender">
+            <option value="">বেছে নিন</option>
+            <option>পুরুষ</option><option>মহিলা</option><option>অন্যান্য</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">ইমেইল (ঐচ্ছিক)</div><input class="form-input" type="email" id="r-email" placeholder="email@example.com"></div>
+        <div class="form-group"><div class="form-label">পেশা</div><input class="form-input" type="text" id="r-job" placeholder="যেমন: ছাত্র, ব্যবসায়ী"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <div class="form-label">রক্তের গ্রুপ *</div>
+        <div class="blood-grid" id="reg-blood-grid" style="max-width:400px;margin-top:5px;">
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">A+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">A−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">B+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">B−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">O+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">O−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">AB+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'reg')">AB−</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>ঠিকানা ও অতিরিক্ত তথ্য</h3>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">জেলা *</div>
+          <select class="form-select" id="r-district">
+            <option value="">জেলা বেছে নিন</option>
+            <option>বরগুনা</option><option>বরিশাল</option><option>ভোলা</option><option>ঝালকাঠি</option><option>পটুয়াখালী</option><option>পিরোজপুর</option>
+            <option>বান্দরবান</option><option>ব্রাহ্মণবাড়িয়া</option><option>চাঁদপুর</option><option>চট্টগ্রাম</option><option>কুমিল্লা</option><option>কক্সবাজার</option><option>ফেনী</option><option>খাগড়াছড়ি</option><option>লক্ষ্মীপুর</option><option>নোয়াখালী</option><option>রাঙ্গামাটি</option>
+            <option>ঢাকা</option><option>ফরিদপুর</option><option>গাজীপুর</option><option>গোপালগঞ্জ</option><option>কিশোরগঞ্জ</option><option>মাদারীপুর</option><option>মানিকগঞ্জ</option><option>মুন্সিগঞ্জ</option><option>নারায়ণগঞ্জ</option><option>নরসিংদী</option><option>রাজবাড়ী</option><option>শরীয়তপুর</option><option>টাঙ্গাইল</option>
+            <option>বাগেরহাট</option><option>চুয়াডাঙ্গা</option><option>যশোর</option><option>ঝিনাইদহ</option><option>খুলনা</option><option>কুষ্টিয়া</option><option>মাগুরা</option><option>মেহেরপুর</option><option>নড়াইল</option><option>সাতক্ষীরা</option>
+            <option>জামালপুর</option><option>ময়মনসিংহ</option><option>নেত্রকোনা</option><option>শেরপুর</option>
+            <option>বগুড়া</option><option>চাঁপাইনবাবগঞ্জ</option><option>জয়পুরহাট</option><option>নওগাঁ</option><option>নাটোর</option><option>পাবনা</option><option>রাজশাহী</option><option>সিরাজগঞ্জ</option>
+            <option>দিনাজপুর</option><option>গাইবান্ধা</option><option>কুড়িগ্রাম</option><option>লালমনিরহাট</option><option>নীলফামারী</option><option>পঞ্চগড়</option><option>রংপুর</option><option>ঠাকুরগাঁও</option>
+            <option>হবিগঞ্জ</option><option>মৌলভীবাজার</option><option>সুনামগঞ্জ</option><option>সিলেট</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">উপজেলা / থানা</div><input class="form-input" type="text" id="r-thana" placeholder="উপজেলার নাম"></div>
+        <div class="form-group"><div class="form-label">সর্বশেষ রক্তদানের তারিখ</div><input class="form-input" type="date" id="r-lastdate"></div>
+        <div class="form-group"><div class="form-label">প্রাপ্যতা</div>
+          <select class="form-select" id="r-avail">
+            <option>প্রস্তুত আছি</option><option>ফোনে জানাবেন</option><option>এই মুহূর্তে অসম্ভব</option>
+          </select>
+        </div>
+        <div class="form-group full"><div class="form-label">পূর্ণ ঠিকানা</div><input class="form-input" type="text" id="r-address" placeholder="বাড়ি/ফ্ল্যাট নম্বর, রাস্তা, এলাকা"></div>
+        <div class="form-group full"><div class="form-label">বিশেষ মন্তব্য (ঐচ্ছিক)</div><textarea class="form-textarea" id="r-note" placeholder="কোনো বিশেষ তথ্য থাকলে লিখুন..."></textarea></div>
+      </div>
+      <button class="btn btn-red btn-full" onclick="submitDonor()">✅ নিবন্ধন সম্পন্ন করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SEARCH PAGE ==================== -->
+<div class="page-wrap" id="page-search">
+  <div class="container">
+    <div class="section-title">🔍 রক্তদাতা খুঁজুন</div>
+    <div class="section-sub">জেলা ও রক্তের গ্রুপ সিলেক্ট করে কাছের উপলব্ধ দাতা খুঁজুন।</div>
+
+    <div class="guide-box" style="margin-bottom:24px;">
+      <h3>🩸 রক্ত খোঁজার নির্দেশিকা</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">১</div><div><div class="step-title">রক্তের গ্রুপ</div><div class="step-text">যে রক্তের গ্রুপ দরকার সেটি ক্লিক করে বেছে নিন।</div></div></div>
+        <div class="step"><div class="step-num">২</div><div><div class="step-title">জেলা বেছে নিন</div><div class="step-text">৬৪টি জেলার তালিকা থেকে আপনার জেলা নির্বাচন করুন।</div></div></div>
+        <div class="step"><div class="step-num">৩</div><div><div class="step-title">সার্চ করুন</div><div class="step-text">"রক্তদাতা খুঁজুন" বাটনে ক্লিক করলে ফলাফল দেখাবে।</div></div></div>
+        <div class="step"><div class="step-num">৪</div><div><div class="step-title">যোগাযোগ করুন</div><div class="step-text">দাতার কার্ডে "কল করুন" বাটন চেপে যোগাযোগ করুন।</div></div></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>অনুসন্ধান ফিল্টার</h3>
+      <div style="margin-bottom:16px;">
+        <div class="form-label" style="margin-bottom:8px;">রক্তের গ্রুপ বেছে নিন *</div>
+        <div class="blood-grid" id="search-blood-grid" style="max-width:400px;">
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">A+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">A−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">B+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">B−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">O+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">O−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">AB+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'srch')">AB−</div>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div class="form-group">
+          <div class="form-label">জেলা *</div>
+          <select class="form-select" id="s-district">
+            <option value="">সব জেলা</option>
+            <option>বরগুনা</option><option>বরিশাল</option><option>ভোলা</option><option>ঝালকাঠি</option><option>পটুয়াখালী</option><option>পিরোজপুর</option>
+            <option>বান্দরবান</option><option>ব্রাহ্মণবাড়িয়া</option><option>চাঁদপুর</option><option>চট্টগ্রাম</option><option>কুমিল্লা</option><option>কক্সবাজার</option><option>ফেনী</option><option>খাগড়াছড়ি</option><option>লক্ষ্মীপুর</option><option>নোয়াখালী</option><option>রাঙ্গামাটি</option>
+            <option>ঢাকা</option><option>ফরিদপুর</option><option>গাজীপুর</option><option>গোপালগঞ্জ</option><option>কিশোরগঞ্জ</option><option>মাদারীপুর</option><option>মানিকগঞ্জ</option><option>মুন্সিগঞ্জ</option><option>নারায়ণগঞ্জ</option><option>নরসিংদী</option><option>রাজবাড়ী</option><option>শরীয়তপুর</option><option>টাঙ্গাইল</option>
+            <option>বাগেরহাট</option><option>চুয়াডাঙ্গা</option><option>যশোর</option><option>ঝিনাইদহ</option><option>খুলনা</option><option>কুষ্টিয়া</option><option>মাগুরা</option><option>মেহেরপুর</option><option>নড়াইল</option><option>সাতক্ষীরা</option>
+            <option>জামালপুর</option><option>ময়মনসিংহ</option><option>নেত্রকোনা</option><option>শেরপুর</option>
+            <option>বগুড়া</option><option>চাঁপাইনবাবগঞ্জ</option><option>জয়পুরহাট</option><option>নওগাঁ</option><option>নাটোর</option><option>পাবনা</option><option>রাজশাহী</option><option>সিরাজগঞ্জ</option>
+            <option>দিনাজপুর</option><option>গাইবান্ধা</option><option>কুড়িগ্রাম</option><option>লালমনিরহাট</option><option>নীলফামারী</option><option>পঞ্চগড়</option><option>রংপুর</option><option>ঠাকুরগাঁও</option>
+            <option>হবিগঞ্জ</option><option>মৌলভীবাজার</option><option>সুনামগঞ্জ</option><option>সিলেট</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">প্রাপ্যতা</div>
+          <select class="form-select" id="s-avail">
+            <option value="">সবাই</option><option>প্রস্তুত আছি</option><option>ফোনে জানাবেন</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-red" onclick="searchDonors()" style="padding:12px 32px;">🔍 রক্তদাতা খুঁজুন</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+</div>
+
+<!-- ==================== GUIDE PAGE ==================== -->
+<div class="page-wrap" id="page-guide">
+  <div class="guide-page">
+    <div class="section-title">📖 ব্যবহারকারী গাইড</div>
+    <div class="section-sub">Lifelink ওয়েবসাইটের সম্পূর্ণ ব্যবহার নির্দেশিকা বাংলায়</div>
+
+    <div class="guide-tip-box">
+      <p>⚠️ <strong>গুরুত্বপূর্ণ:</strong> এই ওয়েবসাইটটি বিনামূল্যে ব্যবহার করা যায়। রক্তদাতা হওয়ার জন্য আপনার বয়স ১৮ থেকে ৬০ বছরের মধ্যে হতে হবে এবং সুস্থ থাকতে হবে।</p>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="guide-section">
+      <h2>🏠 ধাপ ১ — হোমপেজ পরিচিতি</h2>
+      <div class="guide-step">
+        <div class="gstep-num">১</div>
+        <div class="gstep-body">
+          <h4>ওয়েবসাইটে প্রবেশ করুন</h4>
+          <p>Lifelink ওয়েবসাইট খুললে প্রথমে হোমপেজ দেখবেন। এখানে মোট দাতার সংখ্যা, জেলার সংখ্যা ও সফলতার হার দেখানো হয়।</p>
+          <div class="tip">💡 উপরের মেনু বার থেকে যেকোনো পেজে যেতে পারবেন।</div>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">২</div>
+        <div class="gstep-body">
+          <h4>মেনু নেভিগেশন বোঝা</h4>
+          <p>উপরে ৫টি মেনু আছে: <strong>হোম, রক্তদাতা হন, রক্ত খুঁজুন, ব্যবহার গাইড, অ্যাডমিন।</strong> যেটি দরকার সেটিতে ক্লিক করুন।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="guide-section">
+      <h2>❤️ ধাপ ২ — রক্তদাতা হিসেবে নিবন্ধন</h2>
+      <div class="guide-step">
+        <div class="gstep-num">১</div>
+        <div class="gstep-body">
+          <h4>"রক্তদাতা হন" মেনুতে ক্লিক করুন</h4>
+          <p>উপরের নেভিগেশন বার থেকে "❤️ রক্তদাতা হন" বাটনে ক্লিক করলে নিবন্ধন ফর্ম পেজ খুলবে।</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">২</div>
+        <div class="gstep-body">
+          <h4>ব্যক্তিগত তথ্য পূরণ করুন</h4>
+          <p>আপনার <strong>পুরো নাম, ফোন নম্বর, বয়স ও লিঙ্গ</strong> পূরণ করুন। ফোন নম্বর সঠিক দিন কারণ এটি দিয়েই রোগীরা আপনার সাথে যোগাযোগ করবে।</p>
+          <div class="tip">💡 বয়স ১৮ বছরের কম বা ৬০ বছরের বেশি হলে নিবন্ধন করা যাবে না।</div>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৩</div>
+        <div class="gstep-body">
+          <h4>রক্তের গ্রুপ বেছে নিন</h4>
+          <p>A+, A−, B+, B−, O+, O−, AB+, AB− — এই ৮টি অপশন থেকে আপনার রক্তের গ্রুপে ক্লিক করুন। ক্লিক করলে সেটি লাল রঙে হাইলাইট হবে।</p>
+          <div class="tip">⚠️ রক্তের গ্রুপ সঠিকভাবে নির্বাচন করুন। ভুল গ্রুপ দিলে জরুরি সময়ে সমস্যা হতে পারে।</div>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৪</div>
+        <div class="gstep-body">
+          <h4>জেলা ও ঠিকানা দিন</h4>
+          <p>ড্রপডাউন থেকে আপনার <strong>জেলা</strong> বেছে নিন। বাংলাদেশের সব ৬৪টি জেলা তালিকায় আছে। তারপর উপজেলা ও পূর্ণ ঠিকানা লিখুন।</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৫</div>
+        <div class="gstep-body">
+          <h4>নিবন্ধন সম্পন্ন করুন</h4>
+          <p>"✅ নিবন্ধন সম্পন্ন করুন" বাটনে ক্লিক করুন। সফলভাবে নিবন্ধন হলে একটি সবুজ বার্তা দেখাবে।</p>
+          <div class="tip">✅ নিবন্ধনের পরে আপনার তথ্য অ্যাডমিন প্যানেলে দেখা যাবে।</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="guide-section">
+      <h2>🔍 ধাপ ৩ — রক্ত খোঁজার পদ্ধতি</h2>
+      <div class="guide-step">
+        <div class="gstep-num">১</div>
+        <div class="gstep-body">
+          <h4>"রক্ত খুঁজুন" পেজে যান</h4>
+          <p>উপরের মেনু থেকে "🔍 রক্ত খুঁজুন" বাটনে ক্লিক করুন।</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">২</div>
+        <div class="gstep-body">
+          <h4>প্রয়োজনীয় রক্তের গ্রুপ বেছে নিন</h4>
+          <p>রোগীর জন্য কোন রক্তের গ্রুপ দরকার সেটি বাটনে ক্লিক করে নির্বাচন করুন।</p>
+          <div class="tip">💡 O− সার্বজনীন দাতা — জরুরি সময়ে এটি সব গ্রুপকে দেওয়া যায়।</div>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৩</div>
+        <div class="gstep-body">
+          <h4>জেলা নির্বাচন করুন</h4>
+          <p>৬৪টি জেলার ড্রপডাউন থেকে রোগীর বা হাসপাতালের জেলা বেছে নিন। কাছের জেলার দাতা পাওয়া সহজ হবে।</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৪</div>
+        <div class="gstep-body">
+          <h4>সার্চ করুন ও দাতার সাথে যোগাযোগ করুন</h4>
+          <p>"🔍 রক্তদাতা খুঁজুন" বাটনে ক্লিক করলে উপলব্ধ দাতাদের কার্ড দেখাবে। প্রতিটি কার্ডে <strong>"কল করুন"</strong> বাটন আছে — সেটিতে ক্লিক করুন।</p>
+          <div class="tip">⚠️ দাতার সাথে কথা বলে নিশ্চিত হওয়ার পরেই হাসপাতালে নিয়ে যান।</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="guide-section">
+      <h2>⚙️ ধাপ ৪ — অ্যাডমিন প্যানেল ব্যবহার</h2>
+      <div class="guide-step">
+        <div class="gstep-num">১</div>
+        <div class="gstep-body">
+          <h4>অ্যাডমিন প্যানেলে প্রবেশ</h4>
+          <p>উপরের মেনু থেকে "⚙️ অ্যাডমিন" বাটনে ক্লিক করুন। এটি শুধুমাত্র অ্যাডমিনিস্ট্রেটরের জন্য।</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">২</div>
+        <div class="gstep-body">
+          <h4>ড্যাশবোর্ড দেখুন</h4>
+          <p>ড্যাশবোর্ডে মোট দাতা, উপলব্ধ দাতা, আজকের রক্তের অনুরোধ ও জরুরি অনুরোধসহ সব পরিসংখ্যান দেখা যাবে।</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৩</div>
+        <div class="gstep-body">
+          <h4>বাম পাশের মেনু ব্যবহার</h4>
+          <p>অ্যাডমিন প্যানেলের বাম পাশে সাইডবার আছে। এখান থেকে <strong>সকল দাতা, রক্তের অনুরোধ, নতুন দাতা যোগ, অ্যানালিটিক্স</strong> দেখা যাবে।</p>
+          <div class="tip">💡 "রক্তের অনুরোধ" পেজে জরুরি অনুরোধগুলো লাল রঙে দেখাবে।</div>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="gstep-num">৪</div>
+        <div class="gstep-body">
+          <h4>দাতার তথ্য অনুসন্ধান</h4>
+          <p>"সকল দাতা" পেজে গিয়ে নাম, ফোন বা রক্তের গ্রুপ দিয়ে সার্চ করতে পারবেন। জেলা ও রক্তের গ্রুপ ফিল্টার করারও সুবিধা আছে।</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <h2>❓ সাধারণ প্রশ্ন ও উত্তর</h2>
+      <div class="guide-step"><div class="gstep-num" style="background:#D97706;">?</div><div class="gstep-body"><h4>রক্তদান করার পর কতদিন পরে আবার দিতে পারব?</h4><p>পুরো রক্ত দেওয়ার পর কমপক্ষে ৩ মাস (১২০ দিন) অপেক্ষা করতে হবে।</p></div></div>
+      <div class="guide-step"><div class="gstep-num" style="background:#D97706;">?</div><div class="gstep-body"><h4>নিবন্ধনের পর আমার তথ্য কি পরিবর্তন করতে পারব?</h4><p>এই মুহূর্তে অ্যাডমিন প্যানেল থেকে তথ্য আপডেট করা সম্ভব। অ্যাডমিনকে ফোন করে জানান।</p></div></div>
+      <div class="guide-step"><div class="gstep-num" style="background:#D97706;">?</div><div class="gstep-body"><h4>কোনো দাতা না পেলে কী করব?</h4><p>অন্য জেলা বা কাছের জেলায় সার্চ করুন। O− গ্রুপের দাতারা সব গ্রুপকে দিতে পারেন।</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADMIN PAGE ==================== -->
+<div class="page-wrap" id="page-admin">
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+      <div style="padding:16px 20px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px;">
+        <div style="font-size:16px;font-weight:800;color:#fff;font-family:'Playfair Display',serif;">Lifelink</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.45);letter-spacing:1.5px;">অ্যাডমিন প্যানেল</div>
+      </div>
+      <div class="sidebar-section">প্রধান</div>
+      <div class="sidebar-item active" onclick="showAdminPage('a-dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>ড্যাশবোর্ড
+      </div>
+      <div class="sidebar-item" onclick="showAdminPage('a-donors',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>সকল দাতা
+      </div>
+      <div class="sidebar-item" onclick="showAdminPage('a-requests',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>রক্তের অনুরোধ
+      </div>
+      <div class="sidebar-item" onclick="showAdminPage('a-add',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>দাতা যোগ করুন
+      </div>
+      <div class="sidebar-section">বিশ্লেষণ</div>
+      <div class="sidebar-item" onclick="showAdminPage('a-analytics',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>অ্যানালিটিক্স
+      </div>
+    </aside>
+
+    <!-- ADMIN MAIN -->
+    <div class="admin-main">
+      <div class="admin-topbar">
+        <div class="admin-topbar-title" id="admin-topbar-title">ড্যাশবোর্ড পরিসংখ্যান</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="background:var(--red-light);color:var(--red);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;">🔴 Live</div>
+          <div style="width:32px;height:32px;background:var(--red-dark);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;">AD</div>
+        </div>
+      </div>
+      <div class="admin-content">
+
+        <!-- DASHBOARD -->
+        <div class="admin-page active" id="a-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">মোট দাতা</div><div class="stat-val" id="stat-total">1,284</div><div class="stat-change">↑ এই সপ্তাহে ১২ জন</div><div class="stat-icon" style="background:var(--red-light);color:var(--red);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div>
+            <div class="stat-card"><div class="stat-label">প্রস্তুত আছেন</div><div class="stat-val" id="stat-available">847</div><div class="stat-change">↑ মোটের ৬৬%</div><div class="stat-icon" style="background:#ECFDF5;color:#059669;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+            <div class="stat-card"><div class="stat-label">আজকের অনুরোধ</div><div class="stat-val">38</div><div class="stat-change">↑ ৭টি জরুরি</div><div class="stat-icon" style="background:#FEF3C7;color:#D97706;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div></div>
+            <div class="stat-card"><div class="stat-label">জেলায় সক্রিয়</div><div class="stat-val">64</div><div class="stat-change">সম্পূর্ণ বাংলাদেশ</div><div class="stat-icon" style="background:#EFF6FF;color:#2563EB;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div></div>
+          </div>
+          <div class="charts-row">
+            <div class="chart-card">
+              <div class="chart-head">রক্তের গ্রুপ অনুযায়ী দাতা</div>
+              <div class="chart-body">
+                <div class="bar-row"><div class="bar-label">O+</div><div class="bar-track"><div class="bar-fill" style="width:91%;background:#C0152A;"></div></div><div class="bar-val">348</div></div>
+                <div class="bar-row"><div class="bar-label">A+</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:#E8213A;"></div></div><div class="bar-val">312</div></div>
+                <div class="bar-row"><div class="bar-label">B+</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:#8B0D1C;"></div></div><div class="bar-val">274</div></div>
+                <div class="bar-row"><div class="bar-label">AB+</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#D97706;"></div></div><div class="bar-val">145</div></div>
+                <div class="bar-row"><div class="bar-label">O−</div><div class="bar-track"><div class="bar-fill" style="width:28%;background:#3B82F6;"></div></div><div class="bar-val">107</div></div>
+                <div class="bar-row"><div class="bar-label">A−</div><div class="bar-track"><div class="bar-fill" style="width:25%;background:#059669;"></div></div><div class="bar-val">96</div></div>
+                <div class="bar-row"><div class="bar-label">B−</div><div class="bar-track"><div class="bar-fill" style="width:12%;background:#8B5CF6;"></div></div><div class="bar-val">46</div></div>
+                <div class="bar-row"><div class="bar-label">AB−</div><div class="bar-track"><div class="bar-fill" style="width:9%;background:#EC4899;"></div></div><div class="bar-val">34</div></div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head">জরুরি রক্তের অনুরোধ <span class="status-pill pill-red" style="font-size:10px;">৭ সক্রিয়</span></div>
+              <div class="urg-item"><div class="urg-blood">O−</div><div class="urg-info"><div class="urg-name">ঢাকা মেডিকেল</div><div class="urg-loc">ঢাকা সদর · ২ ব্যাগ দরকার</div></div><span class="status-pill pill-red">সংকটজনক</span></div>
+              <div class="urg-item"><div class="urg-blood">AB+</div><div class="urg-info"><div class="urg-name">চট্টগ্রাম মেডিকেল</div><div class="urg-loc">চট্টগ্রাম · ১ ব্যাগ দরকার</div></div><span class="status-pill pill-red">জরুরি</span></div>
+              <div class="urg-item"><div class="urg-blood">B−</div><div class="urg-info"><div class="urg-name">রাজশাহী মেডিকেল</div><div class="urg-loc">রাজশাহী · ৩ ব্যাগ দরকার</div></div><span class="status-pill pill-amber">মাঝারি</span></div>
+              <div class="urg-item"><div class="urg-blood">A+</div><div class="urg-info"><div class="urg-name">এম এ জি হাসপাতাল</div><div class="urg-loc">সিলেট · ১ ব্যাগ দরকার</div></div><span class="status-pill pill-amber">মাঝারি</span></div>
+            </div>
+          </div>
+          <!-- District chart -->
+          <div class="table-card">
+            <div class="table-head"><div class="table-title">শীর্ষ জেলা অনুযায়ী দাতা সংখ্যা</div></div>
+            <div class="chart-body">
+              <div class="bar-row"><div class="bar-label" style="width:80px;font-size:12px;">ঢাকা</div><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--red);"></div></div><div class="bar-val">342</div></div>
+              <div class="bar-row"><div class="bar-label" style="width:80px;font-size:12px;">চট্টগ্রাম</div><div class="bar-track"><div class="bar-fill" style="width:62%;background:#E8213A;"></div></div><div class="bar-val">248</div></div>
+              <div class="bar-row"><div class="bar-label" style="width:80px;font-size:12px;">রাজশাহী</div><div class="bar-track"><div class="bar-fill" style="width:47%;background:#D97706;"></div></div><div class="bar-val">189</div></div>
+              <div class="bar-row"><div class="bar-label" style="width:80px;font-size:12px;">সিলেট</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#059669;"></div></div><div class="bar-val">153</div></div>
+              <div class="bar-row"><div class="bar-label" style="width:80px;font-size:12px;">খুলনা</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:#3B82F6;"></div></div><div class="bar-val">121</div></div>
+              <div class="bar-row"><div class="bar-label" style="width:80px;font-size:12px;">বরিশাল</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:#8B5CF6;"></div></div><div class="bar-val">89</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALL DONORS -->
+        <div class="admin-page" id="a-donors">
+          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+            <input type="text" class="form-input" style="flex:1;min-width:180px;" placeholder="নাম, ফোন বা গ্রুপ দিয়ে খুঁজুন...">
+            <select class="form-select" style="width:160px;">
+              <option>সব জেলা</option><option>ঢাকা</option><option>চট্টগ্রাম</option><option>রাজশাহী</option><option>সিলেট</option><option>খুলনা</option>
+            </select>
+            <select class="form-select" style="width:140px;">
+              <option>সব গ্রুপ</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>O+</option><option>O−</option><option>AB+</option><option>AB−</option>
+            </select>
+            <button class="btn btn-red">খুঁজুন</button>
+          </div>
+          <div class="table-card">
+            <div class="table-head"><div class="table-title">নিবন্ধিত দাতাগণ (<span id="donor-count">১,২৮৪</span>)</div><button class="btn btn-red" style="padding:7px 14px;font-size:12px;" onclick="showAdminPage('a-add',null)">+ দাতা যোগ</button></div>
+            <div style="overflow-x:auto;">
+            <table id="donors-table">
+              <thead><tr><th>দাতার নাম</th><th>রক্ত</th><th>জেলা</th><th>ফোন</th><th>শেষ দান</th><th>অবস্থা</th></tr></thead>
+              <tbody id="donors-tbody">
+                <tr><td><div style="font-weight:700;">মোঃ রফিকুল ইসলাম</div><div style="font-size:11px;color:var(--gray);">বয়স ২৮, পুরুষ</div></td><td><div class="blood-badge">O+</div></td><td><span class="district-tag">ঢাকা</span></td><td style="font-size:12px;">০১৭XXXXXXXX</td><td style="font-size:12px;color:var(--gray);">৩ মাস আগে</td><td><span class="status-pill pill-green">প্রস্তুত</span></td></tr>
+                <tr><td><div style="font-weight:700;">নাসরিন আক্তার</div><div style="font-size:11px;color:var(--gray);">বয়স ২৪, মহিলা</div></td><td><div class="blood-badge">A+</div></td><td><span class="district-tag">চট্টগ্রাম</span></td><td style="font-size:12px;">০১৮XXXXXXXX</td><td style="font-size:12px;color:var(--gray);">৫ মাস আগে</td><td><span class="status-pill pill-green">প্রস্তুত</span></td></tr>
+                <tr><td><div style="font-weight:700;">কামাল হোসেন</div><div style="font-size:11px;color:var(--gray);">বয়স ৩৫, পুরুষ</div></td><td><div class="blood-badge" style="background:#EFF6FF;color:#2563EB;">AB−</div></td><td><span class="district-tag">সিলেট</span></td><td style="font-size:12px;">০১৯XXXXXXXX</td><td style="font-size:12px;color:var(--gray);">১ মাস আগে</td><td><span class="status-pill pill-red">অনুপলব্ধ</span></td></tr>
+                <tr><td><div style="font-weight:700;">ফাতেমা বেগম</div><div style="font-size:11px;color:var(--gray);">বয়স ৩১, মহিলা</div></td><td><div class="blood-badge">B+</div></td><td><span class="district-tag">রাজশাহী</span></td><td style="font-size:12px;">০১৬XXXXXXXX</td><td style="font-size:12px;color:var(--gray);">৭ মাস আগে</td><td><span class="status-pill pill-green">প্রস্তুত</span></td></tr>
+                <tr><td><div style="font-weight:700;">শাহীন আলম</div><div style="font-size:11px;color:var(--gray);">বয়স ২২, পুরুষ</div></td><td><div class="blood-badge" style="background:#ECFDF5;color:#059669;">O−</div></td><td><span class="district-tag">খুলনা</span></td><td style="font-size:12px;">০১৫XXXXXXXX</td><td style="font-size:12px;color:var(--gray);">কখনো দেননি</td><td><span class="status-pill pill-amber">পেন্ডিং</span></td></tr>
+                <tr><td><div style="font-weight:700;">রিনা দে</div><div style="font-size:11px;color:var(--gray);">বয়স ২৭, মহিলা</div></td><td><div class="blood-badge">A−</div></td><td><span class="district-tag">বরিশাল</span></td><td style="font-size:12px;">০১৩XXXXXXXX</td><td style="font-size:12px;color:var(--gray);">২ মাস আগে</td><td><span class="status-pill pill-green">প্রস্তুত</span></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- REQUESTS -->
+        <div class="admin-page" id="a-requests">
+          <div class="table-card">
+            <div class="table-head"><div class="table-title">সব রক্তের অনুরোধ</div><span class="status-pill pill-red" style="padding:6px 14px;">আজ ৩৮টি</span></div>
+            <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>অনুরোধকারী</th><th>রক্তের গ্রুপ</th><th>জেলা</th><th>হাসপাতাল</th><th>ব্যাগ</th><th>অগ্রাধিকার</th><th>অ্যাকশন</th></tr></thead>
+              <tbody>
+                <tr><td><div style="font-weight:700;">রহিমের পরিবার</div><div style="font-size:11px;color:var(--gray);">২ ঘন্টা আগে</div></td><td><div class="blood-badge">O−</div></td><td><span class="district-tag">ঢাকা</span></td><td style="font-size:12px;">ঢাকা মেডিকেল</td><td style="font-weight:700;color:var(--red);">২</td><td><span class="status-pill pill-red">সংকটজনক</span></td><td><button class="btn btn-red" style="padding:6px 12px;font-size:11px;">ম্যাচ করুন</button></td></tr>
+                <tr><td><div style="font-weight:700;">হাবিব উদ্দিন</div><div style="font-size:11px;color:var(--gray);">৪ ঘন্টা আগে</div></td><td><div class="blood-badge" style="background:#EFF6FF;color:#2563EB;">AB+</div></td><td><span class="district-tag">চট্টগ্রাম</span></td><td style="font-size:12px;">চট্টগ্রাম মেডিকেল</td><td style="font-weight:700;color:var(--red);">১</td><td><span class="status-pill pill-red">জরুরি</span></td><td><button class="btn btn-red" style="padding:6px 12px;font-size:11px;">ম্যাচ করুন</button></td></tr>
+                <tr><td><div style="font-weight:700;">সালমা খাতুন</div><div style="font-size:11px;color:var(--gray);">৬ ঘন্টা আগে</div></td><td><div class="blood-badge">B−</div></td><td><span class="district-tag">রাজশাহী</span></td><td style="font-size:12px;">রাজশাহী মেডিকেল</td><td style="font-weight:700;">৩</td><td><span class="status-pill pill-amber">মাঝারি</span></td><td><button class="btn btn-outline" style="padding:6px 12px;font-size:11px;">ম্যাচ করুন</button></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADD DONOR -->
+        <div class="admin-page" id="a-add">
+          <div class="form-card" style="max-width:720px;">
+            <h3>নতুন দাতা যোগ করুন</h3>
+            <div class="form-grid">
+              <div class="form-group"><div class="form-label">পুরো নাম</div><input class="form-input" type="text" placeholder="দাতার নাম" id="a-name"></div>
+              <div class="form-group"><div class="form-label">ফোন নম্বর</div><input class="form-input" type="text" placeholder="০১XXXXXXXXX" id="a-phone"></div>
+              <div class="form-group"><div class="form-label">বয়স</div><input class="form-input" type="number" placeholder="১৮–৬০" id="a-age"></div>
+              <div class="form-group"><div class="form-label">লিঙ্গ</div><select class="form-select"><option>পুরুষ</option><option>মহিলা</option><option>অন্যান্য</option></select></div>
+              <div class="form-group"><div class="form-label">রক্তের গ্রুপ</div><select class="form-select" id="a-blood"><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>O+</option><option>O−</option><option>AB+</option><option>AB−</option></select></div>
+              <div class="form-group"><div class="form-label">জেলা</div>
+                <select class="form-select" id="a-district">
+                  <option>ঢাকা</option><option>চট্টগ্রাম</option><option>রাজশাহী</option><option>সিলেট</option><option>খুলনা</option><option>বরিশাল</option><option>রংপুর</option><option>ময়মনসিংহ</option>
+                  <option>বরগুনা</option><option>ভোলা</option><option>ঝালকাঠি</option><option>পটুয়াখালী</option><option>পিরোজপুর</option>
+                  <option>বান্দরবান</option><option>ব্রাহ্মণবাড়িয়া</option><option>চাঁদপুর</option><option>কুমিল্লা</option><option>কক্সবাজার</option><option>ফেনী</option><option>খাগড়াছড়ি</option><option>লক্ষ্মীপুর</option><option>নোয়াখালী</option><option>রাঙ্গামাটি</option>
+                  <option>ফরিদপুর</option><option>গাজীপুর</option><option>গোপালগঞ্জ</option><option>কিশোরগঞ্জ</option><option>মাদারীপুর</option><option>মানিকগঞ্জ</option><option>মুন্সিগঞ্জ</option><option>নারায়ণগঞ্জ</option><option>নরসিংদী</option><option>রাজবাড়ী</option><option>শরীয়তপুর</option><option>টাঙ্গাইল</option>
+                  <option>বাগেরহাট</option><option>চুয়াডাঙ্গা</option><option>যশোর</option><option>ঝিনাইদহ</option><option>কুষ্টিয়া</option><option>মাগুরা</option><option>মেহেরপুর</option><option>নড়াইল</option><option>সাতক্ষীরা</option>
+                  <option>জামালপুর</option><option>নেত্রকোনা</option><option>শেরপুর</option>
+                  <option>বগুড়া</option><option>চাঁপাইনবাবগঞ্জ</option><option>জয়পুরহাট</option><option>নওগাঁ</option><option>নাটোর</option><option>পাবনা</option><option>সিরাজগঞ্জ</option>
+                  <option>দিনাজপুর</option><option>গাইবান্ধা</option><option>কুড়িগ্রাম</option><option>লালমনিরহাট</option><option>নীলফামারী</option><option>পঞ্চগড়</option><option>ঠাকুরগাঁও</option>
+                  <option>হবিগঞ্জ</option><option>মৌলভীবাজার</option><option>সুনামগঞ্জ</option>
+                </select>
+              </div>
+              <div class="form-group"><div class="form-label">প্রাপ্যতা</div><select class="form-select"><option>প্রস্তুত আছি</option><option>ফোনে জানাবেন</option><option>এই মুহূর্তে অসম্ভব</option></select></div>
+              <div class="form-group"><div class="form-label">শেষ দানের তারিখ</div><input class="form-input" type="date"></div>
+              <div class="form-group full"><div class="form-label">পূর্ণ ঠিকানা</div><input class="form-input" type="text" placeholder="উপজেলা, এলাকা, বিস্তারিত ঠিকানা"></div>
+            </div>
+            <button class="btn btn-red btn-full" onclick="adminAddDonor()">✅ দাতা যোগ করুন</button>
+          </div>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div class="admin-page" id="a-analytics">
+          <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="stat-card"><div class="stat-label">সফলতার হার</div><div class="stat-val" style="color:var(--success);">৮৯%</div><div class="stat-change">১,১৪২টি সম্পন্ন</div></div>
+            <div class="stat-card"><div class="stat-label">মাসিক নিবন্ধন</div><div class="stat-val">১১৫</div><div class="stat-change">↑ এপ্রিলে সর্বোচ্চ</div></div>
+            <div class="stat-card"><div class="stat-label">অপূরণীয় অনুরোধ</div><div class="stat-val">১৪১</div><div class="stat-change">↓ ১১%</div></div>
+            <div class="stat-card"><div class="stat-label">বাঁচানো জীবন</div><div class="stat-val">২,৪০০+</div><div class="stat-change">↑ সর্বকালীন</div></div>
+          </div>
+          <div class="table-card">
+            <div class="table-head"><div class="table-title">রক্তের গ্রুপ: চাহিদা বনাম সরবরাহ</div></div>
+            <table>
+              <thead><tr><th>গ্রুপ</th><th>দাতা</th><th>অনুরোধ</th><th>পার্থক্য</th><th>অবস্থা</th></tr></thead>
+              <tbody>
+                <tr><td><div class="blood-badge">O−</div></td><td>107</td><td>148</td><td style="color:#DC2626;font-weight:700;">−41</td><td><span class="status-pill pill-red">ঘাটতি</span></td></tr>
+                <tr><td><div class="blood-badge" style="background:#EFF6FF;color:#2563EB;">AB−</div></td><td>34</td><td>52</td><td style="color:#DC2626;font-weight:700;">−18</td><td><span class="status-pill pill-red">ঘাটতি</span></td></tr>
+                <tr><td><div class="blood-badge">O+</div></td><td>348</td><td>290</td><td style="color:#059669;font-weight:700;">+58</td><td><span class="status-pill pill-green">উদ্বৃত্ত</span></td></tr>
+                <tr><td><div class="blood-badge">A+</div></td><td>312</td><td>275</td><td style="color:#059669;font-weight:700;">+37</td><td><span class="status-pill pill-green">উদ্বৃত্ত</span></td></tr>
+                <tr><td><div class="blood-badge">B+</div></td><td>274</td><td>240</td><td style="color:#059669;font-weight:700;">+34</td><td><span class="status-pill pill-green">উদ্বৃত্ত</span></td></tr>
+                <tr><td><div class="blood-badge">B−</div></td><td>46</td><td>60</td><td style="color:#DC2626;font-weight:700;">−14</td><td><span class="status-pill pill-amber">সংকট</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 <span>Lifelink</span> — বাংলাদেশের রক্তদাতা নেটওয়ার্ক | সব ৬৪টি জেলায় সক্রিয়
+</footer>
+
+<div class="toast" id="toast">✅ সফলভাবে নিবন্ধন সম্পন্ন হয়েছে!</div>
+
+<script>
+// ===== SAMPLE DATA =====
+var donors = [
+  {name:'মোঃ রফিকুল ইসলাম',age:28,gender:'পুরুষ',phone:'017XXXXXXXX',blood:'O+',district:'ঢাকা',avail:'প্রস্তুত আছি',last:'৩ মাস আগে'},
+  {name:'নাসরিন আক্তার',age:24,gender:'মহিলা',phone:'018XXXXXXXX',blood:'A+',district:'চট্টগ্রাম',avail:'প্রস্তুত আছি',last:'৫ মাস আগে'},
+  {name:'কামাল হোসেন',age:35,gender:'পুরুষ',phone:'019XXXXXXXX',blood:'AB−',district:'সিলেট',avail:'এই মুহূর্তে অসম্ভব',last:'১ মাস আগে'},
+  {name:'ফাতেমা বেগম',age:31,gender:'মহিলা',phone:'016XXXXXXXX',blood:'B+',district:'রাজশাহী',avail:'প্রস্তুত আছি',last:'৭ মাস আগে'},
+  {name:'শাহীন আলম',age:22,gender:'পুরুষ',phone:'015XXXXXXXX',blood:'O−',district:'খুলনা',avail:'ফোনে জানাবেন',last:'কখনো দেননি'},
+  {name:'রিনা দে',age:27,gender:'মহিলা',phone:'013XXXXXXXX',blood:'A−',district:'বরিশাল',avail:'প্রস্তুত আছি',last:'২ মাস আগে'},
+  {name:'মোঃ ফারুক',age:30,gender:'পুরুষ',phone:'011XXXXXXXX',blood:'O−',district:'ঢাকা',avail:'প্রস্তুত আছি',last:'৪ মাস আগে'},
+  {name:'রুপা আক্তার',age:29,gender:'মহিলা',phone:'012XXXXXXXX',blood:'O−',district:'ঢাকা',avail:'ফোনে জানাবেন',last:'৫ মাস আগে'},
+  {name:'আরিফুল ইসলাম',age:33,gender:'পুরুষ',phone:'014XXXXXXXX',blood:'A+',district:'সিলেট',avail:'প্রস্তুত আছি',last:'৬ মাস আগে'},
+  {name:'সুমাইয়া খানম',age:25,gender:'মহিলা',phone:'016XXXXXXXX',blood:'B−',district:'রাজশাহী',avail:'প্রস্তুত আছি',last:'৩ মাস আগে'},
+];
+
+var selectedBloodReg = '', selectedBloodSrch = '';
+
+function selectBlood(el, type){
+  var grid = type==='reg' ? 'reg-blood-grid' : 'search-blood-grid';
+  document.getElementById(grid).querySelectorAll('.blood-opt').forEach(function(o){o.classList.remove('selected');});
+  el.classList.add('selected');
+  if(type==='reg') selectedBloodReg = el.textContent;
+  else selectedBloodSrch = el.textContent;
+}
+
+function showPage(id, el){
+  document.querySelectorAll('.page-wrap').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(function(n){n.classList.remove('active');});
+  if(el) el.classList.add('active');
+}
+
+function showAdminPage(id, el){
+  document.querySelectorAll('.admin-page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(function(s){s.classList.remove('active');});
+  if(el) el.classList.add('active');
+  var titles={
+    'a-dashboard':'ড্যাশবোর্ড পরিসংখ্যান',
+    'a-donors':'সকল নিবন্ধিত দাতা',
+    'a-requests':'রক্তের অনুরোধ তালিকা',
+    'a-add':'নতুন দাতা যোগ করুন',
+    'a-analytics':'বিশ্লেষণ ও পরিসংখ্যান'
+  };
+  document.getElementById('admin-topbar-title').textContent = titles[id]||id;
+}
+
+function submitDonor(){
+  var name=document.getElementById('r-name').value;
+  var phone=document.getElementById('r-phone').value;
+  var age=document.getElementById('r-age').value;
+  var district=document.getElementById('r-district').value;
+  if(!name||!phone||!age||!district||!selectedBloodReg){
+    alert('অনুগ্রহ করে সব বাধ্যতামূলক তথ্য পূরণ করুন।');return;
+  }
+  var avail = document.getElementById('r-avail').value;
+  donors.push({name:name,age:parseInt(age),gender:document.getElementById('r-gender').value,phone:phone,blood:selectedBloodReg,district:district,avail:avail,last:'এইমাত্র'});
+  updateStats();
+  showToast('✅ '+name+' সফলভাবে নিবন্ধিত হয়েছেন!');
+  document.getElementById('r-name').value='';
+  document.getElementById('r-phone').value='';
+  document.getElementById('r-age').value='';
+  document.getElementById('r-address').value='';
+  document.getElementById('reg-blood-grid').querySelectorAll('.blood-opt').forEach(function(o){o.classList.remove('selected');});
+  selectedBloodReg='';
+}
+
+function adminAddDonor(){
+  var name=document.getElementById('a-name').value;
+  var phone=document.getElementById('a-phone').value;
+  if(!name||!phone){alert('নাম ও ফোন নম্বর আবশ্যক।');return;}
+  var blood=document.getElementById('a-blood').value;
+  var district=document.getElementById('a-district').value;
+  donors.push({name:name,age:parseInt(document.getElementById('a-age').value)||25,gender:'পুরুষ',phone:phone,blood:blood,district:district,avail:'প্রস্তুত আছি',last:'এইমাত্র'});
+  updateStats();
+  showToast('✅ দাতা সফলভাবে যোগ করা হয়েছে!');
+  document.getElementById('a-name').value='';
+  document.getElementById('a-phone').value='';
+  document.getElementById('a-age').value='';
+}
+
+function updateStats(){
+  document.getElementById('stat-total').textContent = donors.length.toLocaleString('bn-BD');
+  var avail = donors.filter(function(d){return d.avail==='প্রস্তুত আছি';}).length;
+  document.getElementById('stat-available').textContent = avail.toLocaleString('bn-BD');
+  document.getElementById('donor-count').textContent = donors.length.toLocaleString('bn-BD')+' জন';
+  rebuildDonorsTable();
+}
+
+function rebuildDonorsTable(){
+  var tbody = document.getElementById('donors-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = donors.slice(-10).reverse().map(function(d){
+    var pillClass = d.avail==='প্রস্তুত আছি'?'pill-green':d.avail==='ফোনে জানাবেন'?'pill-amber':'pill-red';
+    return '<tr><td><div style="font-weight:700;">'+d.name+'</div><div style="font-size:11px;color:var(--gray);">বয়স '+d.age+', '+d.gender+'</div></td><td><div class="blood-badge">'+d.blood+'</div></td><td><span class="district-tag">'+d.district+'</span></td><td style="font-size:12px;">'+d.phone+'</td><td style="font-size:12px;color:var(--gray);">'+d.last+'</td><td><span class="status-pill '+pillClass+'">'+d.avail+'</span></td></tr>';
+  }).join('');
+}
+
+function searchDonors(){
+  var bloodNeeded = selectedBloodSrch;
+  var districtNeeded = document.getElementById('s-district').value;
+  var availNeeded = document.getElementById('s-avail').value;
+  var results = donors.filter(function(d){
+    var bMatch = !bloodNeeded || d.blood===bloodNeeded;
+    var dMatch = !districtNeeded || d.district===districtNeeded;
+    var aMatch = !availNeeded || d.avail===availNeeded;
+    return bMatch && dMatch && aMatch;
+  });
+  var html = '';
+  if(results.length===0){
+    html='<div class="no-result"><div class="no-result-icon">😔</div><div>এই মুহূর্তে কোনো দাতা পাওয়া যায়নি।<br><small>অন্য জেলায় বা ভিন্ন রক্তের গ্রুপে চেষ্টা করুন।</small></div></div>';
+  } else {
+    html='<div style="font-size:13px;color:var(--gray);margin-bottom:12px;font-weight:600;">'+results.length+'জন দাতা পাওয়া গেছে</div><div class="donor-grid">';
+    results.forEach(function(d){
+      var pillClass = d.avail==='প্রস্তুত আছি'?'pill-green':d.avail==='ফোনে জানাবেন'?'pill-amber':'pill-red';
+      html+='<div class="donor-card"><div class="donor-card-top"><div class="donor-avatar">'+d.blood+'</div><div><div class="donor-name">'+d.name+'</div><div class="donor-meta">'+d.gender+' · বয়স '+d.age+'</div></div></div><div class="donor-card-info"><div><div class="info-item">জেলা</div><div class="info-val">'+d.district+'</div></div><div><div class="info-item">রক্তের গ্রুপ</div><div class="info-val">'+d.blood+'</div></div><div><div class="info-item">শেষ দান</div><div class="info-val">'+d.last+'</div></div><div><div class="info-item">অবস্থা</div><span class="status-pill '+pillClass+'">'+d.avail+'</span></div></div><button class="call-btn" onclick="callDonor(\''+d.name+'\',\''+d.phone+'\')">📞 কল করুন</button></div>';
+    });
+    html+='</div>';
+  }
+  document.getElementById('search-results').innerHTML = html;
+}
+
+function callDonor(name, phone){
+  showToast('📞 '+name+'-এর সাথে যোগাযোগ করা হচ্ছে: '+phone);
+}
+
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display='block';
+  setTimeout(function(){t.style.display='none';},3200);
+}
+</script>
+</body>
+</html>
